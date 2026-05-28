@@ -132,10 +132,31 @@ docker compose down -v       # detiene y borra volúmenes (BD incluida)
 2. **Backends** esperan MySQL saludable antes de iniciar.
 3. **Frontend** espera que ambos backends estén en ejecución.
 
+## Paso 3 — CI/CD con GitHub Actions (IE4)
+
+Pipeline en [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml).
+
+| Requisito pauta | Implementación |
+|-----------------|----------------|
+| Trigger solo rama `deploy` | `on.push.branches: [deploy]` |
+| Build | Jobs `build-push-frontend`, `build-push-backend-*` |
+| Push a registro | Amazon **ECR** (`amazon-ecr-login` + `build-push-action`) |
+| Deploy EC2 | SSH con `appleboy/ssh-action` + scripts en `scripts/` |
+| Secrets | Credenciales AWS, ECR, SSH, BD y URLs Vite en GitHub Secrets |
+
+### Activar el pipeline
+
+```bash
+git checkout deploy
+git merge dev
+git push origin deploy
+```
+
+Documentación completa: [`docs/CI-CD.md`](docs/CI-CD.md) (secrets, ECR, setup EC2).
+
 ## Próximos pasos (EP2)
 
-- **Paso 3:** Pipeline GitHub Actions (rama `deploy`)
-- **Paso 4:** Despliegue en AWS EC2 (frontend público, backend privado)
+- **Paso 4:** Despliegue en AWS EC2 (frontend público, backend privado, Security Groups)
 
 ## Repositorio
 

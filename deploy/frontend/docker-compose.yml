@@ -1,0 +1,10 @@
+# Compose de producción — instancia EC2 pública (frontend)
+# Variables inyectadas por scripts/deploy-frontend.sh
+
+services:
+  frontend:
+    image: "${ECR_REGISTRY}/frontend-despacho:${IMAGE_TAG:-latest}"
+    container_name: innovatech-frontend
+    restart: unless-stopped
+    ports:
+      - "${FRONTEND_HOST_PORT:-80}:8080"
