@@ -40,6 +40,9 @@ build/
 .apt_generated
 .springBeans
 
+# Docker local
+docker-compose.override.yml
+
 # SO
 .DS_Store
 Thumbs.db

@@ -75,9 +75,65 @@ Copiar `.env.example` a `.env` y ajustar valores. **No subir `.env` al repositor
 
 > **Nota:** Las variables `VITE_*` se inyectan en **tiempo de compilación**. Si cambias las URLs de las APIs, debes reconstruir la imagen del frontend.
 
+## Paso 2 — Orquestación local y persistencia (IE2 / IE3)
+
+### Arquitectura del stack
+
+```mermaid
+flowchart LR
+  Browser[Navegador host] -->|3000| FE[frontend]
+  Browser -->|8080| BV[backend-ventas]
+  Browser -->|8081| BD[backend-despachos]
+  BV --> MySQL[(mysql)]
+  BD --> MySQL
+  FE -.depends_on.-> BV
+  FE -.depends_on.-> BD
+  BV -.depends_on healthy.-> MySQL
+  BD -.depends_on healthy.-> MySQL
+```
+
+| Servicio | Contenedor | Puerto host | Red |
+|----------|------------|-------------|-----|
+| `mysql` | innovatech-mysql | 3306 | `innovatech-net` |
+| `backend-ventas` | innovatech-backend-ventas | 8080 | `innovatech-net` |
+| `backend-despachos` | innovatech-backend-despachos | 8081 | `innovatech-net` |
+| `frontend` | innovatech-frontend | 3000 | `innovatech-net` |
+
+### Levantar todo el stack
+
+```bash
+cp .env.example .env
+docker compose up --build -d
+docker compose ps
+```
+
+- App: http://localhost:3000  
+- API Ventas: http://localhost:8080/swagger-ui.html  
+- API Despachos: http://localhost:8081/swagger-ui.html  
+
+### Persistencia (named volume)
+
+Los datos de MySQL se guardan en el volumen **`innovatech-mysql-data`**. Sobreviven a `docker compose down` (sin `-v`).
+
+Justificación técnica bind mount vs named volume: ver [`docs/VOLUMENES.md`](docs/VOLUMENES.md).
+
+### Comandos útiles
+
+```bash
+docker compose logs -f backend-despachos
+docker compose restart frontend
+docker compose down          # detiene, conserva datos
+docker compose down -v       # detiene y borra volúmenes (BD incluida)
+```
+
+### `depends_on`
+
+1. **MySQL** arranca primero y debe pasar el `healthcheck` (`mysqladmin ping`).
+2. **Backends** esperan MySQL saludable antes de iniciar.
+3. **Frontend** espera que ambos backends estén en ejecución.
+
 ## Próximos pasos (EP2)
 
-- **Paso 2:** `docker-compose.yml` con MySQL, redes, volúmenes y `depends_on`
 - **Paso 3:** Pipeline GitHub Actions (rama `deploy`)
 - **Paso 4:** Despliegue en AWS EC2 (frontend público, backend privado)
 
