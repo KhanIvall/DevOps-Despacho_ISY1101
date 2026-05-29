@@ -22,7 +22,9 @@ build/
 
 # Entorno y secretos
 .env
-.env.*
+.env.local
+.env.*.local
+!.env.example
 
 # IDEs
 .idea/
@@ -37,6 +39,9 @@ build/
 .factorypath
 .apt_generated
 .springBeans
+
+# Docker local
+docker-compose.override.yml
 
 # SO
 .DS_Store
